@@ -6,11 +6,17 @@ if ([string]::IsNullOrEmpty($Root)) { $Root = Split-Path -Parent $MyInvocation.M
 $Root = (Resolve-Path -LiteralPath $Root).Path
 $Startup = [Environment]::GetFolderPath('Startup')
 $LnkPath = Join-Path $Startup 'LocalProxy-Mihomo.lnk'
+$StartScript = Join-Path $Root 'start-proxy.ps1'
+
+if (-not (Test-Path -LiteralPath $StartScript)) {
+    Write-Host "找不到启动脚本: $StartScript" -ForegroundColor Red
+    exit 1
+}
 
 $ws = New-Object -ComObject WScript.Shell
 $sc = $ws.CreateShortcut($LnkPath)
 $sc.TargetPath = 'powershell.exe'
-$sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + (Join-Path $Root 'start-proxy.ps1') + '"'
+$sc.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' + $StartScript + '"'
 $sc.WorkingDirectory = $Root
 $sc.WindowStyle = 7
 $sc.Description = 'Start local mihomo proxy and enable system proxy'

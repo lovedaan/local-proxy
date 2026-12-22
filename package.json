@@ -1,13 +1,11 @@
 {
   "name": "local-proxy",
   "version": "1.0.0",
+  "private": true,
   "description": "基于 Mihomo 内核的本地代理，导入免费 Clash 订阅，仅把 Google 相关域名走代理，其余流量直连，并自动设置 Windows 系统代理，使 Chrome / Edge 可以直接访问 Google 搜索，无需再依赖谷歌访问助手扩展。",
-  "main": "index.js",
   "scripts": {
     "update-nodes": "node tools/update-discovered-nodes.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build-config": "node tools/build-config.js"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC"
 }

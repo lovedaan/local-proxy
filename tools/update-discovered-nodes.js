@@ -83,11 +83,19 @@ function tcpOpen(host, port, timeoutMs) {
   });
 }
 
+function stripQuotes(s) {
+  const t = String(s).trim();
+  if (t.length >= 2 && ((t[0] === '"' && t[t.length - 1] === '"') || (t[0] === "'" && t[t.length - 1] === "'"))) {
+    return t.slice(1, -1);
+  }
+  return t.replace(/^["']|["']$/g, '');
+}
+
 function extractProxyNames(proxiesText) {
   const names = [];
   const re = /^\s*(?:-\s*)?name:\s*(.+)$/gm;
   let m;
-  while ((m = re.exec(proxiesText)) !== null) names.push(m[1].trim().replace(/^["']|["']$/g, '').replace(/["']$/g, ''));
+  while ((m = re.exec(proxiesText)) !== null) names.push(stripQuotes(m[1]));
   return names;
 }
 
@@ -108,9 +116,9 @@ function extractSections(src) {
   };
 }
 
-function makeHeader(port, controllerPort) {
+function makeHeader(port, controllerPort, comment) {
   return [
-    '# 由 tools/update-discovered-nodes.js 自动生成，请勿手动修改',
+    comment || '# 由 tools/update-discovered-nodes.js 自动生成，请勿手动修改',
     `mixed-port: ${port}`,
     'allow-lan: false',
     'mode: rule',
@@ -152,6 +160,67 @@ function makeRules(mainGroup) {
   ].join('\n');
 }
 
+const TEST_URL = 'https://www.google.com/generate_204';
+
+async function triggerHealthCheck(controllerPort, mainGroup) {
+  const base = `http://127.0.0.1:${controllerPort}`;
+  try {
+    const mainRes = await fetch(`${base}/proxies/${encodeURIComponent(mainGroup)}`, { signal: AbortSignal.timeout(2000) });
+    if (!mainRes.ok) return { attempted: false, ok: false };
+    const mainInfo = await mainRes.json();
+    let currentName = mainInfo.now;
+    let depth = 0;
+
+    while (currentName && depth < 3) {
+      const res = await fetch(`${base}/proxies/${encodeURIComponent(currentName)}`, { signal: AbortSignal.timeout(2000) });
+      if (!res.ok) break;
+      const detail = await res.json();
+      if (!Array.isArray(detail.all)) break; // 不是代理组（单个节点）
+      const type = String(detail.type || '').toLowerCase();
+      if (type === 'urltest' || type === 'fallback' || type === 'loadbalance') {
+        try {
+          const delayUrl = `${base}/group/${encodeURIComponent(currentName)}/delay?url=${encodeURIComponent(TEST_URL)}&timeout=5000`;
+          const delayRes = await fetch(delayUrl, { signal: AbortSignal.timeout(9000) });
+          const body = await delayRes.text();
+          if (delayRes.ok) {
+            let okCount = 0;
+            try { okCount = Object.keys(JSON.parse(body)).length; } catch (_) {}
+            console.log(`  测速组「${currentName}」延迟测试通过（可用节点 ${okCount || '>=1'} 个）`);
+            return { attempted: true, ok: true };
+          }
+          console.log(`  测速组「${currentName}」无可用节点`);
+          return { attempted: true, ok: false };
+        } catch (_) {
+          console.log(`  测速组「${currentName}」延迟测试超时`);
+          return { attempted: true, ok: false };
+        }
+      }
+      if (type === 'selector') {
+        currentName = detail.now;
+        depth++;
+        continue;
+      }
+      break;
+    }
+
+    if (currentName && currentName !== 'DIRECT' && currentName !== 'REJECT') {
+      try {
+        const delayRes = await fetch(`${base}/proxies/${encodeURIComponent(currentName)}/delay?url=${encodeURIComponent(TEST_URL)}&timeout=5000`, { signal: AbortSignal.timeout(7000) });
+        if (delayRes.ok) {
+          console.log(`  当前节点延迟测试通过: ${currentName}`);
+          return { attempted: true, ok: true };
+        }
+        return { attempted: false, ok: false };
+      } catch (_) {
+        return { attempted: false, ok: false };
+      }
+    }
+  } catch (_) {
+    // 控制 API 不可用时退回纯 curl 检测
+  }
+  return { attempted: false, ok: false };
+}
+
 async function testSubscription(yamlPath, index, workDir) {
   if (!fs.existsSync(MIHOMO)) throw new Error(`找不到 Mihomo 内核: ${MIHOMO}`);
   const src = fs.readFileSync(yamlPath, 'utf8');
@@ -174,36 +243,64 @@ async function testSubscription(yamlPath, index, workDir) {
   const tempDir = path.join(workDir, `_test-${index}`);
   fs.mkdirSync(tempDir, { recursive: true });
   const tempConfig = path.join(tempDir, 'config.yaml');
-  fs.writeFileSync(tempConfig, makeHeader(port, controllerPort) + sections.fullBody + '\n\n' + makeRules(extractMainGroup(sections.groupText)), 'utf8');
+  const mainGroup = extractMainGroup(sections.groupText);
+  fs.writeFileSync(tempConfig, makeHeader(port, controllerPort) + sections.fullBody + '\n\n' + makeRules(mainGroup), 'utf8');
 
   const child = spawn(MIHOMO, ['-d', tempDir, '-f', tempConfig], {
     cwd: ROOT,
     windowsHide: true,
-    stdio: 'ignore'
+    stdio: ['ignore', 'pipe', 'pipe']
   });
+  let childLog = '';
+  let exited = false;
+  child.stdout.on('data', d => { childLog += d.toString(); });
+  child.stderr.on('data', d => { childLog += d.toString(); });
+  child.once('exit', () => { exited = true; });
+
+  const logTail = () => childLog.trim().split(/\r?\n/).slice(-8).join('\n');
 
   try {
     let listening = false;
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 60; i++) {
+      if (exited && child.exitCode !== null && child.exitCode !== 0) break;
       listening = await tcpOpen('127.0.0.1', port, 200);
       if (listening) break;
       await sleep(250);
     }
     if (!listening) {
-      console.log('  Mihomo 未监听测试端口');
+      console.log('  Mihomo 未监听测试端口' + (exited ? `（进程已退出，code=${child.exitCode}）` : ''));
+      const tail = logTail();
+      if (tail) console.log('  内核日志:\n    ' + tail.split('\n').join('\n    '));
+      return false;
+    }
+
+    const health = await triggerHealthCheck(controllerPort, mainGroup);
+    if (health.attempted && !health.ok) {
+      const tail = logTail();
+      if (tail) console.log('  内核日志:\n    ' + tail.split('\n').join('\n    '));
       return false;
     }
 
     const curl = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'curl.exe');
-    const result = spawnSync(curl, [
-      '-x', `http://127.0.0.1:${port}`,
-      '-sS', '-o', 'NUL', '-w', '%{http_code}',
-      '--max-time', '15',
-      'https://www.google.com/generate_204'
-    ], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
-    const code = String(result.stdout || '').trim();
-    console.log(`  测试 HTTP 状态码: ${code || '无响应'}`);
-    return code === '204' || code === '200';
+    let code = '';
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      const result = spawnSync(curl, [
+        '-x', `http://127.0.0.1:${port}`,
+        '-sS', '-o', 'NUL', '-w', '%{http_code}',
+        '--max-time', '15',
+        'https://www.google.com/generate_204'
+      ], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
+      code = String(result.stdout || '').trim();
+      console.log(`  测试 HTTP 状态码(第${attempt}次): ${code || '无响应'}`);
+      if (code === '204' || code === '200') break;
+      if (attempt < 2) await sleep(1500);
+    }
+    if (code !== '204' && code !== '200') {
+      const tail = logTail();
+      if (tail) console.log('  内核日志:\n    ' + tail.split('\n').join('\n    '));
+      return false;
+    }
+    return true;
   } finally {
     if (child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
     try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (_) {}
@@ -211,8 +308,95 @@ async function testSubscription(yamlPath, index, workDir) {
 }
 
 function extractMainGroup(groupText) {
-  const match = groupText.match(/^\s*- name:\s*(.+)$/m);
-  return match ? match[1].trim().replace(/["']/g, '') : '节点选择';
+  // 兼容两种 YAML 写法：
+  //   - name: 🚀 节点选择
+  //   -
+  //     name: '🚀 节点选择'
+  const match = groupText.match(/^\s*(?:-\s*)?name:\s*(.+)$/m);
+  return match ? stripQuotes(match[1]) : '节点选择';
+}
+
+function splitProxyBlocks(proxyText) {
+  const lines = proxyText.split(/\r?\n/);
+  let start = lines.findIndex(line => /^\s*proxies:\s*$/.test(line));
+  if (start < 0) start = 0;
+  // 找出列表项缩进（例如 "  -" 或 "-"）
+  let itemIndent = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)-(?:\s|$)/);
+    if (m) { itemIndent = m[1]; break; }
+  }
+  const blocks = [];
+  let current = null;
+  for (let i = start + 1; i < lines.length; i++) {
+    const line = lines[i];
+    const isItemStart = itemIndent !== null
+      ? new RegExp(`^${itemIndent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}-(?:\\s|$)`).test(line)
+      : /^\s*-(?:\s|$)/.test(line);
+    if (isItemStart) {
+      if (current) blocks.push(current);
+      current = [line];
+    } else if (current) {
+      current.push(line);
+    }
+  }
+  if (current) blocks.push(current);
+
+  const parsed = [];
+  for (const blockLines of blocks) {
+    const blockText = blockLines.join('\n').replace(/\s+$/, '');
+    const nameMatch = blockText.match(/^\s*(?:-\s*)?name:\s*(.+)$/m);
+    if (!nameMatch) continue;
+    parsed.push({ name: stripQuotes(nameMatch[1]), text: blockText });
+  }
+  return parsed;
+}
+
+function appendMissingToFirstGroup(groupText, proxyNames) {
+  const lines = groupText.split(/\r?\n/);
+  const pgIdx = lines.findIndex(line => /^proxy-groups:\s*$/.test(line));
+  if (pgIdx < 0) return groupText;
+
+  let groupStart = -1;
+  for (let i = pgIdx + 1; i < lines.length; i++) {
+    if (/^\s*-(?:\s|$)/.test(lines[i])) { groupStart = i; break; }
+  }
+  if (groupStart < 0) return groupText;
+  const itemIndent = lines[groupStart].match(/^(\s*)-/)[1];
+
+  let groupEnd = lines.length;
+  for (let i = groupStart + 1; i < lines.length; i++) {
+    const m = lines[i].match(/^(\s*)-(?:\s|$)/);
+    if (m && m[1] === itemIndent) { groupEnd = i; break; }
+  }
+
+  let proxiesIdx = -1;
+  for (let i = groupStart; i < groupEnd; i++) {
+    if (/^\s*proxies:\s*$/.test(lines[i])) { proxiesIdx = i; break; }
+  }
+  if (proxiesIdx < 0) return groupText;
+
+  const keyIndent = lines[proxiesIdx].match(/^(\s*)/)[1];
+  const existing = new Set();
+  let insertAt = proxiesIdx + 1;
+  for (let i = proxiesIdx + 1; i < groupEnd; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    const indent = line.match(/^(\s*)/)[1].length;
+    if (indent <= keyIndent.length) break;
+    const m = line.match(/^\s*-\s*(.+?)\s*$/);
+    if (m) {
+      existing.add(stripQuotes(m[1]));
+      insertAt = i + 1;
+    }
+  }
+
+  const missing = proxyNames.filter(name => !existing.has(name));
+  if (!missing.length) return groupText;
+  const entryIndent = keyIndent + '  ';
+  const newLines = missing.map(name => `${entryIndent}- ${JSON.stringify(name)}`);
+  lines.splice(insertAt, 0, ...newLines);
+  return lines.join('\n');
 }
 
 function mergeUsableConfigs(yamlPaths) {
@@ -222,102 +406,128 @@ function mergeUsableConfigs(yamlPaths) {
 
   const seenNames = new Set();
   const proxyBlocks = [];
-  for (let i = 0; i < sections.length; i++) {
-    const names = extractProxyNames(sections[i].proxyText);
-    const blockLines = sections[i].proxyText.split(/\r?\n/);
-    const kept = [];
-    let currentName = null;
-
-    for (const line of blockLines) {
-      const nameMatch = line.match(/^\s*(?:-\s*)?name:\s*(.+)$/);
-      if (nameMatch) {
-        currentName = nameMatch[1].trim().replace(/^["']|["']$/g, '');
-        if (seenNames.has(currentName)) {
-          currentName = null;
-          continue;
-        }
-        seenNames.add(currentName);
-      }
-      if (nameMatch || currentName !== null) kept.push(line);
+  for (const section of sections) {
+    for (const block of splitProxyBlocks(section.proxyText)) {
+      if (seenNames.has(block.name)) continue;
+      seenNames.add(block.name);
+      proxyBlocks.push(block.text);
     }
-
-    if (kept.length) proxyBlocks.push(kept.join('\n').trimEnd());
   }
 
   const mergedNames = Array.from(seenNames);
-  const mergedProxyText = 'proxies:\n' + proxyBlocks
-    .map(block => block.replace(/^proxies:\s*\n?/m, ''))
-    .join('\n');
-
-  let groupText = first.groupText;
-  const insertMatch = groupText.match(/(\n\s*proxies:\s*\n)(?!\s*-)/);
-  if (!insertMatch) {
-    const firstGroupAt = groupText.search(/^\s*- name:\s*.+$/m);
-    if (firstGroupAt >= 0) {
-      const firstProxyAt = groupText.search(/^\s*proxies:\s*$/m);
-      if (firstProxyAt >= 0) {
-        const proxyLineEnd = groupText.indexOf('\n', firstProxyAt);
-        if (proxyLineEnd >= 0) {
-          const extra = mergedNames.map(name => `    - ${name}`).join('\n');
-          groupText = groupText.slice(0, proxyLineEnd + 1) + extra + '\n' + groupText.slice(proxyLineEnd + 1);
-        }
-      }
-    }
-  }
+  const mergedProxyText = 'proxies:\n' + proxyBlocks.join('\n');
+  const groupText = appendMissingToFirstGroup(first.groupText, mergedNames);
 
   return makeHeader(7890, 9090) + mergedProxyText + '\n\n' + groupText + '\n\n' + makeRules(mainGroup);
 }
 
-(async function main() {
+async function restartProxyIfRunning() {
+  const running = await tcpOpen('127.0.0.1', 7890, 500);
+  if (!running) return;
+  console.log('检测到代理正在运行，正在重启使新节点生效...');
+  const ps = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  const logPath = path.join(ROOT, 'data', 'update-restart.log');
+  fs.mkdirSync(path.dirname(logPath), { recursive: true });
+  let fd = null;
   try {
-    const argDate = process.argv[2];
-    const date = argDate && /^\d{4}-\d{2}-\d{2}$/.test(argDate)
-      ? argDate
-      : localDate().text;
-    const dateDir = path.join(NODE_DIR, date);
-    fs.mkdirSync(dateDir, { recursive: true });
-
-    console.log(`发现页日期: ${date}`);
-    const discovered = await discoverLinks(date);
-    console.log(`发现页: ${discovered.pageUrl}`);
-
-    const downloaded = [];
-    for (const url of discovered.links) {
-      const fileName = path.basename(new URL(url).pathname);
-      const dest = path.join(dateDir, fileName);
-      try {
-        const text = await downloadText(url);
-        if (!text.trim()) throw new Error('内容为空');
-        fs.writeFileSync(dest, text, 'utf8');
-        downloaded.push(dest);
-        console.log(`已下载: ${dest}`);
-      } catch (e) {
-        console.log(`下载失败，已跳过: ${url} (${e.message})`);
+    fd = fs.openSync(logPath, 'w');
+    // 不用管道继承，避免 Mihomo 子进程持有调用方 stdout 管道导致调用方等待不返回
+    const result = spawnSync(ps, [
+      '-NoProfile', '-ExecutionPolicy', 'Bypass',
+      '-File', path.join(ROOT, 'start-proxy.ps1')
+    ], { cwd: ROOT, stdio: ['ignore', fd, fd], windowsHide: true, timeout: 120000 });
+    fs.closeSync(fd);
+    fd = null;
+    if (fs.existsSync(logPath)) {
+      const logBuf = fs.readFileSync(logPath);
+      let logText = logBuf.toString('utf8');
+      if (logText.includes('\uFFFD')) {
+        try { logText = new TextDecoder('gbk').decode(logBuf); } catch (_) {}
       }
+      if (logText.trim()) process.stdout.write(logText.endsWith('\n') ? logText : logText + '\n');
     }
-
-    const yamlFiles = downloaded.filter(p => p.toLowerCase().endsWith('.yaml'));
-    if (!yamlFiles.length) throw new Error('没有下载到 Clash YAML 文件');
-
-    const usable = [];
-    for (let i = 0; i < yamlFiles.length; i++) {
-      console.log(`正在测试订阅 ${i + 1}/${yamlFiles.length}: ${path.basename(yamlFiles[i])}`);
-      if (await testSubscription(yamlFiles[i], i, dateDir)) {
-        usable.push(yamlFiles[i]);
-        console.log('  结果: 可用');
-      } else {
-        console.log('  结果: 不可用');
-      }
+    if (result.error) {
+      throw new Error(`配置已更新，但代理重启失败（${result.error.message}），请手动运行 start-proxy.bat 检查`);
     }
-
-    if (!usable.length) throw new Error('没有可用订阅，保留现有 config.yaml');
-
-    const merged = mergeUsableConfigs(usable);
-    fs.writeFileSync(OUT, merged, 'utf8');
-    console.log(`可用订阅数量: ${usable.length}`);
-    console.log(`已更新: ${OUT}`);
-  } catch (e) {
-    console.error(`更新失败: ${e && e.message ? e.message : e}`);
-    process.exit(1);
+    if (result.status !== 0) {
+      throw new Error(`配置已更新，但代理重启失败（exit ${result.status}），请手动运行 start-proxy.bat 检查`);
+    }
+    console.log('代理已重启，新节点已生效。');
+  } finally {
+    if (fd !== null) {
+      try { fs.closeSync(fd); } catch (_) {}
+    }
   }
-})();
+}
+
+module.exports = {
+  stripQuotes,
+  extractProxyNames,
+  extractSections,
+  extractMainGroup,
+  splitProxyBlocks,
+  appendMissingToFirstGroup,
+  makeHeader,
+  makeRules,
+  mergeUsableConfigs,
+  testSubscription
+};
+
+if (require.main === module) {
+  (async function main() {
+    try {
+      const argDate = process.argv[2];
+      const date = argDate && /^\d{4}-\d{2}-\d{2}$/.test(argDate)
+        ? argDate
+        : localDate().text;
+      const dateDir = path.join(NODE_DIR, date);
+      fs.mkdirSync(dateDir, { recursive: true });
+
+      console.log(`发现页日期: ${date}`);
+      const discovered = await discoverLinks(date);
+      console.log(`发现页: ${discovered.pageUrl}`);
+
+      const downloaded = [];
+      for (const url of discovered.links) {
+        const fileName = path.basename(new URL(url).pathname);
+        const dest = path.join(dateDir, fileName);
+        try {
+          const text = await downloadText(url);
+          const trimmed = text.trim();
+          if (!trimmed) throw new Error('内容为空');
+          if (/^error code:\s*\d+/i.test(trimmed)) throw new Error(`订阅返回错误页: ${trimmed.slice(0, 80)}`);
+          fs.writeFileSync(dest, text, 'utf8');
+          downloaded.push(dest);
+          console.log(`已下载: ${dest}`);
+        } catch (e) {
+          console.log(`下载失败，已跳过: ${url} (${e.message})`);
+        }
+      }
+
+      const yamlFiles = downloaded.filter(p => p.toLowerCase().endsWith('.yaml'));
+      if (!yamlFiles.length) throw new Error('没有下载到 Clash YAML 文件');
+
+      const usable = [];
+      for (let i = 0; i < yamlFiles.length; i++) {
+        console.log(`正在测试订阅 ${i + 1}/${yamlFiles.length}: ${path.basename(yamlFiles[i])}`);
+        if (await testSubscription(yamlFiles[i], i, dateDir)) {
+          usable.push(yamlFiles[i]);
+          console.log('  结果: 可用');
+        } else {
+          console.log('  结果: 不可用');
+        }
+      }
+
+      if (!usable.length) throw new Error('没有可用订阅，保留现有 config.yaml');
+
+      const merged = mergeUsableConfigs(usable);
+      fs.writeFileSync(OUT, merged, 'utf8');
+      console.log(`可用订阅数量: ${usable.length}`);
+      console.log(`已更新: ${OUT}`);
+      await restartProxyIfRunning();
+    } catch (e) {
+      console.error(`更新失败: ${e && e.message ? e.message : e}`);
+      process.exit(1);
+    }
+  })();
+}

@@ -13,6 +13,13 @@
 
 const fs = require('fs');
 const path = require('path');
+const {
+  extractSections,
+  extractMainGroup,
+  splitProxyBlocks,
+  makeHeader,
+  makeRules
+} = require('./update-discovered-nodes.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const OUT = path.join(ROOT, 'config.yaml');
@@ -28,90 +35,57 @@ function readSourceUrl() {
   return '';
 }
 
+function checkSubscriptionText(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) throw new Error('订阅内容为空');
+  if (/^error code:\s*\d+/i.test(trimmed)) throw new Error('订阅返回错误页: ' + trimmed.slice(0, 80));
+  return text;
+}
+
 async function loadSource(arg) {
   const source = arg || readSourceUrl();
   if (!source) throw new Error('未提供订阅地址，且 tools/source-url.txt 为空');
   if (/^https?:\/\//i.test(source)) {
-    const res = await fetch(source, { headers: { 'User-Agent': 'local-proxy-builder' } });
+    const res = await fetch(source, {
+      headers: { 'User-Agent': 'local-proxy-builder' },
+      redirect: 'follow'
+    });
     if (!res.ok) throw new Error('下载订阅失败 HTTP ' + res.status);
-    return { text: await res.text(), source: source };
+    return { text: checkSubscriptionText(await res.text()), source: source };
   }
   const local = path.resolve(process.cwd(), source);
   if (!fs.existsSync(local)) throw new Error('文件不存在: ' + local);
-  return { text: fs.readFileSync(local, 'utf8'), source: local };
+  return { text: checkSubscriptionText(fs.readFileSync(local, 'utf8')), source: local };
 }
 
 function buildConfig(src) {
-  const proxiesAt = src.search(/^proxies:/m);
-  const groupsAt = src.search(/^proxy-groups:/m);
-  if (proxiesAt < 0 || groupsAt < 0) throw new Error('订阅 YAML 缺少 proxies 或 proxy-groups 段');
+  const section = extractSections(src);
+  const mainGroup = extractMainGroup(section.groupText);
+  const blocks = splitProxyBlocks(section.proxyText);
+  if (!blocks.length) throw new Error('订阅中没有解析到任何节点');
 
-  let end = src.length;
-  for (const marker of [/^rule-providers:/m, /^rules:/m]) {
-    const m = marker.exec(src);
-    if (m && m.index > groupsAt) end = Math.min(end, m.index);
-  }
+  const text = makeHeader(7890, 9090, '# 由 tools/build-config.js 自动生成，请勿手动修改；更新节点请运行 tools/update-config.bat')
+    + 'proxies:\n' + blocks.map(block => block.text).join('\n')
+    + '\n\n' + section.groupText
+    + '\n\n' + makeRules(mainGroup);
 
-  const body = src.slice(proxiesAt, end).trimEnd();
-  const groupBlock = src.slice(groupsAt, end);
-  const firstGroupMatch = groupBlock.match(/^\s*- name:\s*(.+)$/m);
-  const mainGroup = firstGroupMatch ? firstGroupMatch[1].trim() : '节点选择';
-  const proxySection = body.split(/^proxies:\s*$/m)[1] || '';
-  const count = (proxySection.match(/^\s*-\s+type:/gm) || []).length;
-
-  const header = [
-    '# 由 tools/build-config.js 自动生成，请勿手动修改；更新节点请运行 tools/update-config.bat',
-    'mixed-port: 7890',
-    'allow-lan: false',
-    'mode: rule',
-    'log-level: info',
-    'ipv6: false',
-    'external-controller: 127.0.0.1:9090',
-    'dns:',
-    '  enable: true',
-    '  ipv6: false',
-    '  enhanced-mode: fake-ip',
-    '  fake-ip-range: 198.18.0.1/16',
-    '  default-nameserver:',
-    '    - 223.5.5.5',
-    '    - 119.29.29.29',
-    '  proxy-server-nameserver:',
-    '    - 223.5.5.5',
-    '    - 119.29.29.29',
-    '  nameserver:',
-    '    - 223.5.5.5',
-    '    - 119.29.29.29',
-    ''
-  ].join('\n');
-
-  const rules = [
-    'rules:',
-    '  - DOMAIN-KEYWORD,google,' + mainGroup,
-    '  - DOMAIN-SUFFIX,googleapis.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,gstatic.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,googleusercontent.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,ggpht.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,googlevideo.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,gmail.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,youtube.com,' + mainGroup,
-    '  - DOMAIN-SUFFIX,youtu.be,' + mainGroup,
-    '  - MATCH,DIRECT',
-    ''
-  ].join('\n');
-
-  return { text: header + body + '\n\n' + rules, mainGroup: mainGroup, count: count };
+  return { text: text, mainGroup: mainGroup, count: blocks.length };
 }
 
-(async function main() {
-  try {
-    const loaded = await loadSource(process.argv[2]);
-    const built = buildConfig(loaded.text);
-    fs.writeFileSync(OUT, built.text, 'utf8');
-    console.log('节点来源: ' + loaded.source);
-    console.log('节点数量: ' + built.count + '，主分组: ' + built.mainGroup);
-    console.log('已生成: ' + OUT);
-  } catch (e) {
-    console.error('生成失败: ' + (e && e.message ? e.message : e));
-    process.exit(1);
-  }
-})();
+if (require.main === module) {
+  (async function main() {
+    try {
+      const loaded = await loadSource(process.argv[2]);
+      const built = buildConfig(loaded.text);
+      fs.writeFileSync(OUT, built.text, 'utf8');
+      console.log('节点来源: ' + loaded.source);
+      console.log('节点数量: ' + built.count + '，主分组: ' + built.mainGroup);
+      console.log('已生成: ' + OUT);
+    } catch (e) {
+      console.error('生成失败: ' + (e && e.message ? e.message : e));
+      process.exit(1);
+    }
+  })();
+}
+
+module.exports = { buildConfig, loadSource };

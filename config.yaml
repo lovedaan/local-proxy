@@ -718,4 +718,9 @@ rules:
   - DOMAIN-SUFFIX,gmail.com,🚀 节点选择
   - DOMAIN-SUFFIX,youtube.com,🚀 节点选择
   - DOMAIN-SUFFIX,youtu.be,🚀 节点选择
+  - DOMAIN-SUFFIX,chatgpt.com,🚀 节点选择
+  - DOMAIN-SUFFIX,openai.com,🚀 节点选择
+  - DOMAIN-SUFFIX,oaistatic.com,🚀 节点选择
+  - DOMAIN-SUFFIX,oaiusercontent.com,🚀 节点选择
+  - DOMAIN-SUFFIX,chat.com,🚀 节点选择
   - MATCH,DIRECT

@@ -1,6 +1,6 @@
 # local-proxy（Mihomo 本地代理方案）
 
-基于 Mihomo 内核的本地代理，导入免费 Clash 订阅，仅把 Google 相关域名走代理，其余流量直连，并自动设置 Windows 系统代理，使 Chrome / Edge 可以直接访问 Google 搜索，无需再依赖谷歌访问助手扩展。
+基于 Mihomo 内核的本地代理，导入免费 Clash 订阅，仅把 Google 与 ChatGPT/OpenAI 相关域名走代理，其余流量直连，并自动设置 Windows 系统代理，使 Chrome / Edge 可以直接访问 Google 搜索与 ChatGPT，无需再依赖谷歌访问助手扩展。
 
 ## 目录结构
 
@@ -75,7 +75,7 @@ npm run build-config
 - 混合端口：`127.0.0.1:7890`（HTTP/SOCKS5 共用，仅监听本机）
 - 外部控制 API：`127.0.0.1:9090`（用于查看状态/切换节点，可用 Clash 客户端或 dashboard 访问）
 - DNS：使用国内 `223.5.5.5` / `119.29.29.29` + fake-ip，不依赖 geosite/geoip 数据库，首次启动无需下载额外文件
-- 分流规则：`DOMAIN-KEYWORD,google`、`googleapis.com`、`gstatic.com`、`googleusercontent.com`、`ggpht.com`、`googlevideo.com`、`gmail.com`、`youtube.com`、`youtu.be` 走代理，其余 `MATCH,DIRECT` 直连
+- 分流规则：`DOMAIN-KEYWORD,google`、`googleapis.com`、`gstatic.com`、`googleusercontent.com`、`ggpht.com`、`googlevideo.com`、`gmail.com`、`youtube.com`、`youtu.be`，以及 ChatGPT/OpenAI 相关的 `chatgpt.com`、`openai.com`、`oaistatic.com`、`oaiusercontent.com`、`chat.com` 走代理，其余 `MATCH,DIRECT` 直连
 - 主分组是「🚀 节点选择」，默认选中「♻️ 自动选择」（url-test，自动测速选延迟最低节点）；想指定节点可在 Clash 客户端/API（127.0.0.1:9090）中修改，或直接编辑 `config.yaml`
 
 ## 注意事项

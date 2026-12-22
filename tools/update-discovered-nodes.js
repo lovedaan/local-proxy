@@ -155,6 +155,11 @@ function makeRules(mainGroup) {
     `  - DOMAIN-SUFFIX,gmail.com,${mainGroup}`,
     `  - DOMAIN-SUFFIX,youtube.com,${mainGroup}`,
     `  - DOMAIN-SUFFIX,youtu.be,${mainGroup}`,
+    `  - DOMAIN-SUFFIX,chatgpt.com,${mainGroup}`,
+    `  - DOMAIN-SUFFIX,openai.com,${mainGroup}`,
+    `  - DOMAIN-SUFFIX,oaistatic.com,${mainGroup}`,
+    `  - DOMAIN-SUFFIX,oaiusercontent.com,${mainGroup}`,
+    `  - DOMAIN-SUFFIX,chat.com,${mainGroup}`,
     '  - MATCH,DIRECT',
     ''
   ].join('\n');

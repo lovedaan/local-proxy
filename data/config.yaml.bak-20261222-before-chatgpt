@@ -1,0 +1,721 @@
+# 由 tools/update-discovered-nodes.js 自动生成，请勿手动修改
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: false
+external-controller: 127.0.0.1:9090
+dns:
+  enable: true
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  proxy-server-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+proxies:
+  -
+    name: '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+    password: ''
+    port: 443
+    server: 172.64.69.89
+    skip-cert-verify: true
+    sub_tag: K001-260618
+    tls: true
+    type: http
+    username: ''
+    udp: true
+  -
+    name: '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+    port: 9002
+    server: 138.199.35.201
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+    x-toolall-mihomo: true
+  -
+    name: '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+    password: ''
+    port: 9002
+    server: 138.199.35.200
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+    username: ''
+    x-toolall-mihomo: true
+  -
+    name: '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+    port: 9002
+    server: 138.199.35.196
+    skip-cert-verify: true
+    sni: 138.199.35.196
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.206
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+    password: None
+    port: 9002
+    server: 138.199.35.206
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+    port: 9002
+    server: 138.199.35.217
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+    password: ''
+    port: 9002
+    server: 138.199.35.197
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+    username: ''
+    x-toolall-mihomo: true
+  -
+    name: '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.202
+    skip-cert-verify: true
+    sni: 138.199.35.202
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+    cipher: aes-256-gcm
+    password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+    port: 19999
+    server: 151.242.31.198
+    sub_tag: A001-260618
+    type: ss
+    udp: true
+  -
+    name: '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.216
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+    password: None
+    port: 9002
+    server: 138.199.35.216
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.198
+    skip-cert-verify: true
+    sni: 138.199.35.198
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+    client-fingerprint: edge
+    network: ws
+    port: 2083
+    server: www.shopify.com
+    sub_tag: M003-260806
+    tls: true
+    type: vless
+    udp: true
+    uuid: bf14dc50-e9f2-49fd-8642-620446edeafb
+    ws-opts:
+      headers:
+        Host: v2-eh2.pages.dev
+        User-Agent: 'Mozilla/5.0 (Windows NT 6.1; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/68.0.3440.1805 Safari/537.36 MVisionPlayer/1.0.0.0'
+      path: /
+    xudp: true
+    packet-encoding: xudp
+    servername: v2-eh2.pages.dev
+  -
+    name: '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.207
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+    port: 9002
+    server: 138.199.35.206
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+    port: 9002
+    server: 138.199.35.216
+    skip-cert-verify: true
+    sub_tag: P002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.220
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+    password: None
+    port: 9002
+    server: 138.199.35.211
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+    password: ''
+    port: 9002
+    server: 138.199.35.207
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+    username: ''
+    x-toolall-mihomo: true
+  -
+    name: '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+    cipher: aes-256-gcm
+    password: ZRpgaBeGxtENIXgvhpkZBKz9GnWRS2dYcx9O+a2iwN4=
+    port: 19999
+    server: 151.242.31.18
+    sub_tag: A001-260618
+    type: ss
+    udp: true
+  -
+    name: '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+    password: None
+    port: 9002
+    server: 138.199.35.219
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.217
+    skip-cert-verify: true
+    sni: 138.199.35.217
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+    port: 9002
+    server: 138.199.35.220
+    skip-cert-verify: true
+    sni: 138.199.35.220
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+    password: ''
+    port: 443
+    server: 172.64.68.89
+    skip-cert-verify: true
+    sub_tag: K001-260618
+    tls: true
+    type: http
+    username: ''
+    udp: true
+  -
+    name: '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+    port: 9002
+    server: 138.199.35.215
+    skip-cert-verify: true
+    sni: 138.199.35.215
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.219
+    skip-cert-verify: true
+    sni: 138.199.35.219
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+    password: 'null'
+    port: 9002
+    server: 138.199.35.195
+    skip-cert-verify: true
+    sni: 138.199.35.195
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    username: 'null'
+    udp: true
+  -
+    name: '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+    port: 9002
+    server: 138.199.35.195
+    skip-cert-verify: true
+    sni: 138.199.35.195
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+    alpn:
+      - h3
+    client-fingerprint: chrome
+    network: ws
+    password: bpb-trojan
+    port: 443
+    server: 104.26.4.57
+    skip-cert-verify: false
+    sni: kargar001.pages.dev
+    sub_tag: M003-260806
+    type: trojan
+    udp: true
+    ws-opts:
+      headers:
+        User-Agent: 'Mozilla/5.0 (Linux; Android 8.0.0; FIG-LX3 Build/HUAWEIFIG-LX3) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.100 Mobile Safari/537.36'
+      path: /tr
+      early-data-header-name: Sec-WebSocket-Protocol
+      max-early-data: 2560
+  -
+    name: '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+    port: 9002
+    server: 138.199.35.205
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+  -
+    name: '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+    port: 9002
+    server: 138.199.35.196
+    skip-cert-verify: true
+    sub_tag: R002-260618
+    tls: true
+    type: http
+    udp: true
+
+proxy-groups:
+  -
+    name: '🚀 节点选择'
+    type: select
+    proxies:
+      - '♻️ 自动选择'
+      - DIRECT
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '♻️ 自动选择'
+    type: url-test
+    url: 'http://www.gstatic.com/generate_204'
+    interval: 300
+    tolerance: 50
+    proxies:
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '🌍 国外媒体'
+    type: select
+    proxies:
+      - '🚀 节点选择'
+      - '♻️ 自动选择'
+      - '🎯 全球直连'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '📲 电报信息'
+    type: select
+    proxies:
+      - '🚀 节点选择'
+      - '🎯 全球直连'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: 'Ⓜ️ 微软服务'
+    type: select
+    proxies:
+      - '🎯 全球直连'
+      - '🚀 节点选择'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '🍎 苹果服务'
+    type: select
+    proxies:
+      - '🚀 节点选择'
+      - '🎯 全球直连'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '📢 谷歌FCM'
+    type: select
+    proxies:
+      - '🚀 节点选择'
+      - '🎯 全球直连'
+      - '♻️ 自动选择'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+  -
+    name: '🎯 全球直连'
+    type: select
+    proxies:
+      - DIRECT
+      - '🚀 节点选择'
+      - '♻️ 自动选择'
+  -
+    name: '🛑 全球拦截'
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+  -
+    name: '🍃 应用净化'
+    type: select
+    proxies:
+      - REJECT
+      - DIRECT
+  -
+    name: '🐟 漏网之鱼'
+    type: select
+    proxies:
+      - '🚀 节点选择'
+      - '🎯 全球直连'
+      - '♻️ 自动选择'
+      - '🇺🇸US_68|5.7MB/s|K001-260618 [002f760ee26f]'
+      - '🇺🇸US_282|8.7MB/s|R002-260618 [1022c1ec0de5]'
+      - '🇺🇸US_56|8.3MB/s|R002-260618 [186ca94b5f4d]'
+      - '🇺🇸US_171|10.8MB/s|R002-260618 [1c19c597dcef]'
+      - '🇺🇸US_1494|6.9MB/s|R002-260618 [2031b741041b]'
+      - '🇺🇸US_200|6.7MB/s|R002-260618 [28f82e61f675]'
+      - '🇺🇸US_255|6.1MB/s|R002-260618 [2de002ba6865]'
+      - '🇺🇸US_220|7.7MB/s|R002-260618 [3292f45e48e5]'
+      - '🇺🇸US_126|5.2MB/s|R002-260618 [39054f90cbcc]'
+      - '🇩🇪DE_168|553KB/s|A001-260618 [4ef59ffd11b4]'
+      - '🇺🇸US_170|6.1MB/s|R002-260618 [5385a051842e]'
+      - '🇺🇸US_175|5.9MB/s|R002-260618 [54beab705838]'
+      - '🇺🇸US_216|7.4MB/s|R002-260618 [57beb1e2a7df]'
+      - '🇺🇸US_750|1.5MB/s|M003-260806 [5ab012c00205]'
+      - '🇺🇸US_201|6.3MB/s|R002-260618 [6e8a0676eb8f]'
+      - '🇺🇸US_301|2.6MB/s|R002-260618 [712a67040d3e]'
+      - '🇺🇸US_1860|8.2MB/s|P002-260618 [74cc55d252c8]'
+      - '🇺🇸US_217|8.0MB/s|R002-260618 [7f896f6e4192]'
+      - '🇺🇸US_277|7.9MB/s|R002-260618 [81fd24a10fa2]'
+      - '🇺🇸US_127|5.8MB/s|R002-260618 [8adea5513ae3]'
+      - '🇩🇪DE_167|559KB/s|A001-260618 [8eecfbcc6d55]'
+      - '🇺🇸US_198|9.4MB/s|R002-260618 [90f5bc0708cc]'
+      - '🇺🇸US_173|5.4MB/s|R002-260618 [9337b5308008]'
+      - '🇺🇸US_692|7.8MB/s|R002-260618 [9e4a386c3d75]'
+      - '🇺🇸US_135|6.5MB/s|K001-260618 [b2de528b4ce5]'
+      - '🇺🇸US_266|6.1MB/s|R002-260618 [bb440755d999]'
+      - '🇺🇸US_128|6.2MB/s|R002-260618 [bddf99e54974]'
+      - '🇺🇸US_174|9.1MB/s|R002-260618 [ce16b8c715e7]'
+      - '🇺🇸US_254|9.4MB/s|R002-260618 [e1bb5449153f]'
+      - '🇺🇸US_863|1.2MB/s|M003-260806 [e7838015d398]'
+      - '🇺🇸US_129|6.6MB/s|R002-260618 [e9d3f0ff1971]'
+      - '🇺🇸US_199|7.3MB/s|R002-260618 [f60433afb5c8]'
+
+rules:
+  - DOMAIN-KEYWORD,google,🚀 节点选择
+  - DOMAIN-SUFFIX,googleapis.com,🚀 节点选择
+  - DOMAIN-SUFFIX,gstatic.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googleusercontent.com,🚀 节点选择
+  - DOMAIN-SUFFIX,ggpht.com,🚀 节点选择
+  - DOMAIN-SUFFIX,googlevideo.com,🚀 节点选择
+  - DOMAIN-SUFFIX,gmail.com,🚀 节点选择
+  - DOMAIN-SUFFIX,youtube.com,🚀 节点选择
+  - DOMAIN-SUFFIX,youtu.be,🚀 节点选择
+  - MATCH,DIRECT

@@ -399,26 +399,289 @@ function appendMissingToFirstGroup(groupText, proxyNames) {
   return lines.join('\n');
 }
 
-function mergeUsableConfigs(yamlPaths) {
+function parseProxyFields(blockText) {
+  const lines = blockText.split(/\r?\n/);
+  const entries = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (!line.trim()) continue;
+    let content = line;
+    let indent;
+    if (i === 0) {
+      const m = line.match(/^(\s*)-\s*(.*)$/);
+      if (m) {
+        indent = m[1].length + 2;
+        content = m[2];
+        if (!content.trim()) continue;
+      } else {
+        indent = line.match(/^(\s*)/)[1].length;
+      }
+    } else {
+      indent = line.match(/^(\s*)/)[1].length;
+      content = line.trim();
+    }
+    entries.push({ indent: indent, content: content });
+  }
+  if (!entries.length) return {};
+  const minIndent = Math.min(...entries.map(e => e.indent));
+  const fields = {};
+  for (const entry of entries) {
+    if (entry.indent !== minIndent) continue;
+    const m = entry.content.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
+    if (m && !(m[1] in fields)) fields[m[1]] = stripQuotes(m[2]);
+  }
+  return fields;
+}
+
+function endpointKey(blockText, fields) {
+  const type = String(fields.type || '').toLowerCase();
+  const server = String(fields.server || '').toLowerCase();
+  const port = String(fields.port || '');
+  if (!type || !server || !port) return '';
+  const auth = fields.uuid || fields.password || fields['auth-str'] || fields['auth_str']
+    || fields.psk || fields['private-key'] || fields['private_key'] || fields.username || '';
+  const pathMatch = blockText.match(/^\s+path:\s*(.+)$/m);
+  const hostMatch = blockText.match(/^\s+(?:Host|host):\s*(.+)$/m);
+  return [
+    type,
+    server,
+    port,
+    auth,
+    fields.cipher || '',
+    fields.username || '',
+    String(fields.network || '').toLowerCase(),
+    String(fields.servername || fields.sni || '').toLowerCase(),
+    stripQuotes(pathMatch ? pathMatch[1] : ''),
+    stripQuotes(hostMatch ? hostMatch[1] : '')
+  ].join('|');
+}
+
+function renameProxyBlock(blockText, newName) {
+  return blockText.replace(/^(\s*(?:-\s*)?name:\s*).+$/m, (m, prefix) => prefix + JSON.stringify(newName));
+}
+
+function collectMergedConfigs(yamlPaths) {
   const sections = yamlPaths.map(p => extractSections(fs.readFileSync(p, 'utf8')));
   const first = sections[0];
   const mainGroup = extractMainGroup(first.groupText);
 
-  const seenNames = new Set();
-  const proxyBlocks = [];
+  const usedNames = new Set();
+  const seenEndpoints = new Map();
+  const proxies = [];
   for (const section of sections) {
     for (const block of splitProxyBlocks(section.proxyText)) {
-      if (seenNames.has(block.name)) continue;
-      seenNames.add(block.name);
-      proxyBlocks.push(block.text);
+      const fields = parseProxyFields(block.text);
+      const endpoint = endpointKey(block.text, fields);
+      if (endpoint && seenEndpoints.has(endpoint)) continue;
+
+      let name = block.name;
+      if (usedNames.has(name)) {
+        let n = 2;
+        while (usedNames.has(`${name} (${n})`)) n++;
+        name = `${name} (${n})`;
+      }
+      usedNames.add(name);
+      if (endpoint) seenEndpoints.set(endpoint, name);
+
+      const text = name === block.name ? block.text : renameProxyBlock(block.text, name);
+      proxies.push({ name: name, text: text });
     }
   }
 
-  const mergedNames = Array.from(seenNames);
-  const mergedProxyText = 'proxies:\n' + proxyBlocks.join('\n');
-  const groupText = appendMissingToFirstGroup(first.groupText, mergedNames);
+  return { sections: sections, first: first, mainGroup: mainGroup, proxies: proxies, groupText: first.groupText };
+}
 
-  return makeHeader(7890, 9090) + mergedProxyText + '\n\n' + groupText + '\n\n' + makeRules(mainGroup);
+function filterProxyGroups(groupText, keptNames) {
+  const lines = groupText.split(/\r?\n/);
+  const pgIdx = lines.findIndex(line => /^proxy-groups:\s*$/.test(line));
+  if (pgIdx < 0) return groupText;
+
+  let groupStart = -1;
+  for (let i = pgIdx + 1; i < lines.length; i++) {
+    if (/^\s*-(?:\s|$)/.test(lines[i])) { groupStart = i; break; }
+  }
+  if (groupStart < 0) return groupText;
+  const itemIndent = lines[groupStart].match(/^(\s*)-/)[1];
+  const isGroupStart = line => {
+    const m = line.match(/^(\s*)-(?:\s|$)/);
+    return !!m && m[1] === itemIndent;
+  };
+
+  const ranges = [];
+  let start = groupStart;
+  for (let i = groupStart + 1; i < lines.length; i++) {
+    if (isGroupStart(lines[i])) {
+      ranges.push([start, i]);
+      start = i;
+    }
+  }
+  ranges.push([start, lines.length]);
+
+  const groupNames = new Set();
+  for (const [s, e] of ranges) {
+    const m = lines.slice(s, e).join('\n').match(/^\s*(?:-\s*)?name:\s*(.+)$/m);
+    if (m) groupNames.add(stripQuotes(m[1]));
+  }
+  const builtins = new Set(['DIRECT', 'REJECT', 'REJECT-DROP', 'PASS', 'COMPATIBLE']);
+  const shouldKeep = value => keptNames.has(value) || groupNames.has(value) || builtins.has(value);
+
+  const out = lines.slice(0, groupStart);
+  for (const [s, e] of ranges) {
+    let proxiesIdx = -1;
+    for (let i = s; i < e; i++) {
+      if (/^\s*proxies:\s*$/.test(lines[i])) { proxiesIdx = i; break; }
+    }
+    if (proxiesIdx < 0) {
+      out.push(...lines.slice(s, e));
+      continue;
+    }
+    out.push(...lines.slice(s, proxiesIdx + 1));
+    const keyIndent = lines[proxiesIdx].match(/^(\s*)/)[1].length;
+    let i = proxiesIdx + 1;
+    for (; i < e; i++) {
+      const line = lines[i];
+      if (!line.trim()) { out.push(line); continue; }
+      const indent = line.match(/^(\s*)/)[1].length;
+      if (indent <= keyIndent) break;
+      const m = line.match(/^\s*-\s*(.+?)\s*$/);
+      if (!m) { out.push(line); continue; }
+      const value = stripQuotes(m[1]);
+      if (shouldKeep(value)) out.push(line);
+    }
+    out.push(...lines.slice(i, e));
+  }
+  return out.join('\n');
+}
+
+function renderFilteredConfig(merged, keptNames) {
+  const keptSet = new Set(keptNames);
+  const keptProxies = merged.proxies.filter(p => keptSet.has(p.name));
+  let groupText = filterProxyGroups(merged.groupText, keptSet);
+  groupText = appendMissingToFirstGroup(groupText, keptProxies.map(p => p.name));
+  const proxyText = 'proxies:\n' + keptProxies.map(p => p.text).join('\n');
+  return makeHeader(7890, 9090) + proxyText + '\n\n' + groupText + '\n\n' + makeRules(merged.mainGroup);
+}
+
+function mergeUsableConfigs(yamlPaths) {
+  const merged = collectMergedConfigs(yamlPaths);
+  return renderFilteredConfig(merged, merged.proxies.map(p => p.name));
+}
+
+const MAX_DELAY_MS = 5000;
+const PROBE_TARGETS = [
+  TEST_URL,
+  'https://www.youtube.com/s/player/23010b46/player_ias.vflset/en_US/remote.js'
+];
+
+async function fetchGroupDelayMap(controllerPort, groupName, testUrl, timeoutMs) {
+  const url = `http://127.0.0.1:${controllerPort}/group/${encodeURIComponent(groupName)}/delay?url=${encodeURIComponent(testUrl)}&timeout=${timeoutMs}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(timeoutMs + 8000) });
+  if (res.status === 504) return new Map();
+  if (!res.ok) throw new Error(`测速接口返回 HTTP ${res.status}`);
+  const data = await res.json();
+  const result = new Map();
+  for (const [name, delay] of Object.entries(data || {})) {
+    const ms = Number(delay);
+    if (Number.isFinite(ms)) result.set(name, ms);
+  }
+  return result;
+}
+
+async function probeProxies(merged, workDir) {
+  if (!merged.proxies.length) return [];
+  const port = 17950;
+  const controllerPort = 19150;
+  const tempDir = path.join(workDir, '_probe');
+  fs.rmSync(tempDir, { recursive: true, force: true });
+  fs.mkdirSync(tempDir, { recursive: true });
+  const configPath = path.join(tempDir, 'config.yaml');
+  const groupLines = merged.proxies.map(p => `      - ${JSON.stringify(p.name)}`).join('\n');
+  const probeConfig = makeHeader(port, controllerPort)
+    + 'proxies:\n' + merged.proxies.map(p => p.text).join('\n')
+    + '\n\nproxy-groups:\n'
+    + '  - name: all-test\n'
+    + '    type: url-test\n'
+    + '    proxies:\n' + groupLines + '\n'
+    + `    url: ${TEST_URL}\n`
+    + '    interval: 300\n'
+    + '    tolerance: 50\n\n'
+    + 'rules:\n'
+    + '  - MATCH,DIRECT\n';
+  fs.writeFileSync(configPath, probeConfig, 'utf8');
+
+  const child = spawn(MIHOMO, ['-d', tempDir, '-f', configPath], {
+    cwd: ROOT,
+    windowsHide: true,
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  let childLog = '';
+  let exited = false;
+  child.stdout.on('data', d => { childLog += d.toString(); });
+  child.stderr.on('data', d => { childLog += d.toString(); });
+  child.once('exit', () => { exited = true; });
+  const logTail = () => childLog.trim().split(/\r?\n/).slice(-8).join('\n');
+
+  try {
+    let listening = false;
+    for (let i = 0; i < 60; i++) {
+      if (exited && child.exitCode !== null && child.exitCode !== 0) break;
+      listening = await tcpOpen('127.0.0.1', port, 200);
+      if (listening) break;
+      await sleep(250);
+    }
+    if (!listening) {
+      const tail = logTail();
+      throw new Error('节点测速内核启动失败' + (tail ? ':\n' + tail : ''));
+    }
+
+    let ready = false;
+    for (let i = 0; i < 20; i++) {
+      try {
+        const res = await fetch(`http://127.0.0.1:${controllerPort}/version`, { signal: AbortSignal.timeout(1000) });
+        if (res.ok) { ready = true; break; }
+      } catch (_) {}
+      await sleep(250);
+    }
+    if (!ready) throw new Error('节点测速控制端口未就绪');
+
+    const allNames = new Set(merged.proxies.map(p => p.name));
+    let passed = null;
+    for (let i = 0; i < PROBE_TARGETS.length; i++) {
+      const target = PROBE_TARGETS[i];
+      const label = i === 0 ? 'Google generate_204' : 'YouTube 资源';
+      console.log(`  正在测速目标 ${i + 1}/${PROBE_TARGETS.length}: ${label}`);
+      const delays = await fetchGroupDelayMap(controllerPort, 'all-test', target, MAX_DELAY_MS);
+      const okSet = new Set();
+      for (const [name, delay] of delays) {
+        if (allNames.has(name) && delay > 0 && delay <= MAX_DELAY_MS) okSet.add(name);
+      }
+      console.log(`  目标通过: ${okSet.size}/${merged.proxies.length}`);
+      passed = passed === null ? okSet : new Set([...passed].filter(name => okSet.has(name)));
+      if (!passed.size) break;
+    }
+    return merged.proxies.filter(p => passed && passed.has(p.name)).map(p => p.name);
+  } finally {
+    if (child.pid) spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true });
+    try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (_) {}
+  }
+}
+
+function validateConfigText(text, workDir) {
+  const tempDir = path.join(workDir, '_validate');
+  fs.rmSync(tempDir, { recursive: true, force: true });
+  fs.mkdirSync(tempDir, { recursive: true });
+  const cfg = path.join(tempDir, 'config.yaml');
+  fs.writeFileSync(cfg, text, 'utf8');
+  try {
+    const r = spawnSync(MIHOMO, ['-t', '-d', tempDir, '-f', cfg], { cwd: ROOT, encoding: 'utf8', windowsHide: true });
+    if (r.error) throw new Error('生成的配置校验失败: ' + r.error.message);
+    if (r.status !== 0) {
+      const tail = ((r.stdout || '') + (r.stderr || '')).trim().split(/\r?\n/).slice(-8).join('\n');
+      throw new Error('生成的配置校验失败: ' + (tail || `mihomo exit ${r.status}`));
+    }
+  } finally {
+    try { fs.rmSync(tempDir, { recursive: true, force: true }); } catch (_) {}
+  }
 }
 
 async function restartProxyIfRunning() {
@@ -467,6 +730,13 @@ module.exports = {
   extractMainGroup,
   splitProxyBlocks,
   appendMissingToFirstGroup,
+  parseProxyFields,
+  endpointKey,
+  collectMergedConfigs,
+  filterProxyGroups,
+  renderFilteredConfig,
+  probeProxies,
+  validateConfigText,
   makeHeader,
   makeRules,
   mergeUsableConfigs,
@@ -520,10 +790,17 @@ if (require.main === module) {
 
       if (!usable.length) throw new Error('没有可用订阅，保留现有 config.yaml');
 
-      const merged = mergeUsableConfigs(usable);
-      fs.writeFileSync(OUT, merged, 'utf8');
-      console.log(`可用订阅数量: ${usable.length}`);
-      console.log(`已更新: ${OUT}`);
+      const merged = collectMergedConfigs(usable);
+      console.log(`可用订阅数量: ${usable.length}，合并去重后节点数: ${merged.proxies.length}`);
+      console.log(`正在逐节点测速（Google + YouTube，单目标超时 ${MAX_DELAY_MS}ms）...`);
+      const kept = await probeProxies(merged, dateDir);
+      console.log(`双目标测速通过: ${kept.length}/${merged.proxies.length}`);
+      if (!kept.length) throw new Error('逐节点测速无可用节点，保留现有 config.yaml');
+
+      const configText = renderFilteredConfig(merged, kept);
+      validateConfigText(configText, dateDir);
+      fs.writeFileSync(OUT, configText, 'utf8');
+      console.log(`已更新: ${OUT}（保留 ${kept.length} 个可用节点）`);
       await restartProxyIfRunning();
     } catch (e) {
       console.error(`更新失败: ${e && e.message ? e.message : e}`);

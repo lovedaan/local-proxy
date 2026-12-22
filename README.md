@@ -17,7 +17,7 @@ local-proxy/
 ├─ start-proxy.ps1 / stop-proxy.ps1 / install-autostart.ps1 / uninstall-autostart.ps1
 └─ tools/
    ├─ update-config.bat           一键更新节点并重新生成 config.yaml（日常用这个）
-   ├─ update-discovered-nodes.js  从发现页抓取并测试订阅，合并可用节点到 config.yaml
+   ├─ update-discovered-nodes.js  抓取/测试订阅，按端点去重并逐节点测速，生成精简 config.yaml
    ├─ build-config.js             从指定 Clash 订阅 YAML 生成 config.yaml（手动指定源用）
    └─ source-url.txt              仅 build-config.js 使用的订阅地址
 ```
@@ -46,8 +46,10 @@ local-proxy/
 2. 按页面中的 `xcblog-clash-box`、`xcblog-v2ray-box`、`xcblog-singbox-box` 对应规则生成订阅链接。
 3. 将 Clash YAML、V2Ray TXT 和 Sing-box JSON 下载到 `node/YYYY-MM-DD/`（返回 `error code: xxx` 之类的错误页会自动跳过）。
 4. 逐个启动 Mihomo 测试每份 Clash YAML 是否能通过代理访问 Google（同时兼容 `- name:` 单行与 `-` 换行 `name:` 两种订阅格式）。
-5. 仅合并测试可用的订阅节点到 `config.yaml`；如果没有可用订阅，则保留现有配置。
-6. 更新成功后，如果检测到代理正在运行，会自动调用 `start-proxy.ps1` 重启代理使新节点立即生效。
+5. 合并可用订阅时按节点端点去重（类型、服务器、端口、认证信息、传输方式及 TLS/SNI/路径等参数相同视为同一节点），重名节点自动追加 ` (2)` 等后缀。
+6. 对合并后的每个节点逐节点测速：依次测试 Google `generate_204` 和 YouTube 静态资源，单目标超时 5000ms，延迟须大于 0 且不超过 5000ms，只保留两个目标都通过的节点。
+7. 用通过测速的节点重新生成精简的 `config.yaml`，经 `mihomo -t` 校验后再覆盖写入；若没有可用订阅或测速无任何节点通过，则保留现有配置并报错退出。
+8. 更新成功后，如果检测到代理正在运行，会自动调用 `start-proxy.ps1` 重启代理使新节点立即生效；若代理未运行，手动执行 `start-proxy.bat` 即可。
 
 也可以指定日期或用 npm 脚本运行：
 
